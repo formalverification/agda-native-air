@@ -3788,7 +3788,6 @@ echoTests = do
               -- "[LibraryError] Libraries file not found:" — so the faithful
               -- echo is the value as configured, flagged absent (Copilot's third
               -- review of PR 95).
-              cwd <- getCurrentDirectory
               let emptyCfg = defaultConfig
                     { agdaBin   = "/nonexistent/agda-must-not-run"
                     , agdaFlags = ["--library-file=", "-l", "agda-algebras"]
@@ -4189,14 +4188,13 @@ surfaceTests = do
       -- Copilot catch on PR #193).
       runTest "instructions: fill_hole is never held to the exit-code-alone rule" $
         let alone = serverInstructions (exposing ["fill_hole"])
-            full  = serverInstructions corpusConfig
         in  allOf
               [ assert "fill_hole alone: its tolerance, and no success rule"
                   ("fill_hole's status also tolerates open holes" `T.isInfixOf` alone
                    && not ("exit code alone" `T.isInfixOf` alone))
               , assert "the full surface: both, stated apart"
-                  ("success is that exit code alone" `T.isInfixOf` full
-                   && "fill_hole's status also tolerates open holes" `T.isInfixOf` full)
+                  ("success is that exit code alone" `T.isInfixOf` instr
+                   && "fill_hole's status also tolerates open holes" `T.isInfixOf` instr)
               ]
 
     , -- A hidden tool's description never reaches the client, so no exposed
@@ -10275,7 +10273,7 @@ definitionTextLaneTests cfg repoRoot = do
   lanes <- newInteractionLanes
   src <- TIO.readFile fixture
   let lineOf p = listToMaybe [ i | (i, l) <- zip [1 :: Int ..] (T.lines src), p l ]
-      linesOf a b = T.intercalate "\n" (take (b - a + 1) (drop (a - 1) (T.lines src)))
+      srcLines a b = T.intercalate "\n" (take (b - a + 1) (drop (a - 1) (T.lines src)))
       -- The one quote definition_of returns for a name, or why not.
       quoteOf file name maxLines = do
         r <- handleDefinitionOf lanes cfg DefinitionOfParams
@@ -10298,7 +10296,7 @@ definitionTextLaneTests cfg repoRoot = do
               Left m -> pure (Fail m)
               Right (_, q) -> allOf
                 [ assertEqual "range" (a, b, b) (dqStartLine q, dqEndLine q, dqDeclEndLine q)
-                , assertEqual "text" (linesOf a b) (dqText q)
+                , assertEqual "text" (srcLines a b) (dqText q)
                 ]
           _ -> pure (Fail "fixture lines not found")
   results <- sequence
