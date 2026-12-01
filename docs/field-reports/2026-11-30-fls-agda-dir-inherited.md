@@ -8,7 +8,7 @@
 +  **Effort**: max.
 +  **Repository**: IntersectMBO/formal-ledger-specifications.
 +  **Issue or pull request**: not named.
-+  **Tools called**: check_file 12, fill_hole 10, type_of 3, get_goal 3.
++  **Tools called**: check_file 13, fill_hole 10, type_of 4, get_goal 3.
 
 The session reviewed an open pull request in the Conway ledger specification:
 it rebased the branch in a scratch worktree, typechecked the whole closure and
@@ -93,3 +93,33 @@ one new lemma, drafted hole by hole.
    costs from the command line.  For the whole closure and the test library,
    the command line remained the tool: 92 modules in 4 minutes, then 50 test
    modules in 1.5 minutes.
+
+## After the pull request opened
+
+The proof's branch then moved to a worktree of its own, beside the session's.
+Its last two changes were checked from the command line: an example in the
+project's test library, which the server cannot load, and a refactor that moved
+five general lemmas out of the proof module into the project's extensions of
+its dependency libraries, renamed in the standard library's style.  A probe at
+the end measured what the server does with a sibling worktree.
+
++  **Tools used**.  `check_file` once and `type_of` once, on a small module of
+   the sibling worktree, after the work was done.
++  **What worked**.  The lane served the sibling: it spawned a second lane for
+   that worktree's root, loaded the module in 717 ms, and answered in 853 ms.
++  **What was awkward or missing**.  `check_file` failed in 86 ms with
+   `AmbiguousTopLevelModuleName`, naming the module's file in both worktrees.
+   Its answer gives the sibling as `project.root`, but `command.cwd` is the
+   session's worktree, and batch Agda reads the library file of its working
+   directory, so both trees were on the path.  The same command, run from the
+   sibling's root, exited 0 in 0.7 s.  Suggested fix: run the batch tools from
+   `project.root`.  Until then, in a stack of pull requests with one worktree
+   per branch, every worktree but the session's gets its batch verdicts from
+   the command line.
++  **Command line comparison**.  Nothing was lost on this work.  The lemmas
+   moved with their proofs (one restated more generally), so no goal needed
+   exploring, and the three batch errors (a name exported by two imported
+   modules, a deprecation warning, a name the project's prelude does not
+   re-export) took one edit each.  The refactor touched modules that nearly
+   every module imports, so the final gate rechecked 243 modules from source
+   in 10 min 7 s, then the test library's 50 in 1 min 40 s, with no warnings.
