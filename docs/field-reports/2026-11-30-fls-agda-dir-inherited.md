@@ -1,6 +1,6 @@
 <!-- File: docs/field-reports/2026-11-30-fls-agda-dir-inherited.md -->
 
-# 2026-11-30, formal-ledger-specifications: a PR review that agda-mcp could not load
+# 2026-11-30, formal-ledger-specifications: an inherited AGDA_DIR, fixed, then a hole-driven proof
 
 +  **Date**: 2026-11-30.
 +  **Harness**: Claude Code 2.1.333.
@@ -8,7 +8,7 @@
 +  **Effort**: max.
 +  **Repository**: IntersectMBO/formal-ledger-specifications.
 +  **Issue or pull request**: not named.
-+  **Tools called**: type_of 1, check_file 1.
++  **Tools called**: check_file 12, fill_hole 10, type_of 3, get_goal 3.
 
 The session reviewed an open pull request in the Conway ledger specification:
 it rebased the branch in a scratch worktree, typechecked the whole closure and
@@ -56,3 +56,40 @@ command line, because both agda-mcp calls failed at load with
    module written, checked and read back.  The cost of the outage here was a
    few minutes, but a hole-driven session on this project would get nothing
    from the server until the launcher is fixed.
+
+## After the fix
+
+The launcher fix (#395) merged during the session, and fast-forwarding the
+main checkout made it live at the next call, with no restart.  The rest of the
+session used agda-mcp to add a field to a transaction record, extend three
+rules and their conformance copies, and finish a preservation proof that needed
+one new lemma, drafted hole by hole.
+
++  **Tools used**.  `check_file` after each file's edit (11 calls, 11 to 23 s
+   each on a warm cache); `get_goal` on each of three holes (11 s each, the
+   lane reloading the module); `fill_hole` 10 times, three of them accepted with
+   `apply: true`; `type_of` twice, to confirm the lane loaded.
++  **What worked**.  `fill_hole`'s errors named the cause each time: a
+   dependent `maybe` whose motive was left unsolved, a map that could not be
+   inferred under `toSet`, a section whose meta depended on the section's own
+   variable.  Each led to a one-line change of the candidate or a small helper
+   lemma.  `apply: true` kept accepted fills in the file, so the next
+   `get_goal` saw them.
++  **What was awkward or missing**.  Two `fill_hole` calls took 136 s and
+   133 s and then failed with `InversionDepthReached`, unification having run
+   through an unfolded list model.  While such a call runs in the background,
+   the file is the tool's, and the session cannot edit it until the check ends
+   or is stopped.  At a parameterized module's top level, `type_of` takes the
+   module's parameters as explicit arguments and cannot find its instances, so
+   an expression that decides inside the module answers `InstanceNoCandidate`
+   there; the answer's `scope: toplevel` is the only clue, and a hint in the
+   error that the module's own instances are out of scope would prevent the
+   misreading.  The project's test library still cannot be
+   loaded (its libraries file lacks the project itself), so its gate ran from
+   the command line.
++  **Command line comparison**.  For drafting the lemma, agda-mcp was the
+   faster loop: ten candidates, each answered with a precise diagnostic, and
+   no scratch copies to manage.  The two slow calls cost what the same check
+   costs from the command line.  For the whole closure and the test library,
+   the command line remained the tool: 92 modules in 4 minutes, then 50 test
+   modules in 1.5 minutes.
