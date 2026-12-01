@@ -110,7 +110,16 @@
 #   reads /dev/null, never the requests waiting on the lane's stdin.
 #   LD_LIBRARY_PATH and DYLD_LIBRARY_PATH are cleared for nix only (a
 #   devShell's libssl breaks the profile nix, issue #153); Agda gets the
-#   environment it was called with.
+#   environment it was called with, less AGDA_DIR.
+#
+# AGDA_DIR:
+#   Agda runs with AGDA_DIR unset, so that it reads the registry its own
+#   wrapper names.  An `agda.withPackages` wrapper keeps an inherited value
+#   (`export AGDA_DIR=${AGDA_DIR-<its own>}`), and a server that run-server.sh
+#   starts inherits this repository's agda/ from the devShell's hook.  Passed
+#   through, that value made every call on formal-ledger-specifications fail
+#   at load with LibraryError for the project's dependencies, Agda having
+#   read this repository's registry (field report of 2026-11-30, #394).
 #
 # Usage:
 #   AGDA_FLAKE_ATTR=fls-agdaWithPackages scripts/agda-for-flake.sh --version
@@ -304,4 +313,6 @@ while :; do
   break
 done
 
+# The project's Agda reads its own registry, not an inherited one (see AGDA_DIR above).
+unset AGDA_DIR
 exec "$agda" "$@"
