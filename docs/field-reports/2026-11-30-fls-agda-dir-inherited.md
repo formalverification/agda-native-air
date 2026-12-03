@@ -8,7 +8,7 @@
 +  **Effort**: max.
 +  **Repository**: IntersectMBO/formal-ledger-specifications.
 +  **Issue or pull request**: not named.
-+  **Tools called**: check_file 13, fill_hole 10, type_of 4, get_goal 3.
++  **Tools called**: check_file 15, fill_hole 10, type_of 4, get_goal 3.
 
 The session reviewed an open pull request in the Conway ledger specification:
 it rebased the branch in a scratch worktree, typechecked the whole closure and
@@ -123,3 +123,35 @@ the end measured what the server does with a sibling worktree.
    re-export) took one edit each.  The refactor touched modules that nearly
    every module imports, so the final gate rechecked 243 modules from source
    in 10 min 7 s, then the test library's 50 in 1 min 40 s, with no warnings.
+
+## Two days later
+
+The session went on to restack the pull request onto a new one that changes a
+field of the transaction body from a map to a list, in two eras, and to rebuild
+the branch above it: three branches, each in its own worktree, one of them the
+session's.
+
++  **Tools used**.  `check_file` twice, on a properties module in the
+   session's worktree; the command line for the two sibling worktrees and for
+   every gate.
++  **What worked**.  The first call failed with `UnsolvedMetaVariables` and
+   `UnsolvedConstraints` on a `where` helper whose binders had no types.  The
+   diagnostic's `involved.metaTypes` named the blocked `IsSet` instances on the
+   helper's lines, which pointed straight at the missing annotations.  With
+   them added, the second call passed in 24 s, its dependencies cached.
++  **What was awkward or missing**.  The constraint dump ran to some 90 lines,
+   nearly all of it unification detail; the first diagnostic's range carried
+   the information.  After the change, a trace in the separate test library
+   failed with `isValid check failed`.  Finding which step failed, and why,
+   took three batch runs of a probe that forces a value into an error message
+   (`_ : count ≡ 999`), because agda-mcp cannot load that library's modules:
+   its libraries file does not register the main library.  `normalize` on the
+   failing expression would have answered in one call.  (The cause was a test
+   validator that found a spent input by its output index alone, which the new
+   positional indices exposed.)
++  **Command line comparison**.  The batch gates carried the work again: the
+   whole closure, then the test library's 50 modules, for each of the three
+   branches, two of them in parallel.  The base branch rechecked 164 modules
+   from source; the middle one, whose interfaces `check_file` had already
+   refreshed, rechecked 95 in 5 min 21 s.  The sibling-worktree limitation
+   above kept `check_file` off two of the three branches.
