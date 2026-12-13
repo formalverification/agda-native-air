@@ -439,7 +439,7 @@ claude mcp add agda --scope local \
      --cwd "$PWD" \
      --agda-bin "$PWD/.agda/bin/agda" \
      --agda-flags "--library-file=$PWD/.agda/libraries -i /path/to/agda-native-air/agda-dojang/agda" \
-     --corpus /path/to/agda-algebras-corpus-v0.1/corpus.jsonl \
+     --corpus /path/to/agda-algebras-corpus-v0.2/corpus.jsonl \
      --timeout 600 \
      --check-command "make check AGDA=$PWD/.agda/bin/agda" \
      --check-timeout 3600

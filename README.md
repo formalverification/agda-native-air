@@ -136,10 +136,12 @@ As of October 2026 the following are built, measured, and in use.
    described by dataset cards under [`docs/corpora/`](docs/corpora/): the Agda
    standard library 2.3 (55,576 definitions from 1,153 modules;
    [card](docs/corpora/agda-stdlib-v0.md), reproducible from the flake in
-   minutes) and agda-algebras (13,123 definitions from 409 modules;
-   [card](docs/corpora/agda-algebras-v0.1.md), published as the
-   [`agda-algebras-corpus-v0.1`](https://github.com/formalverification/agda-native-air/releases/tag/agda-algebras-corpus-v0.1)
-   release).
+   minutes) and agda-algebras v3.0.0 (8,244 definitions from 345 modules;
+   [card](docs/corpora/agda-algebras-v0.2.md), published as the
+   [`agda-algebras-corpus-v0.2`](https://github.com/formalverification/agda-native-air/releases/tag/agda-algebras-corpus-v0.2)
+   release; [v0.1](docs/corpora/agda-algebras-v0.1.md), cut at an earlier
+   commit, is the corpus of the reports measured before
+   [#393](https://github.com/formalverification/agda-native-air/issues/393)).
 +  **A benchmark of 81 proof obligations** with gold solutions: 22 from the
    standard library, 21 mined from agda-algebras at the corpus commit, 12
    standard-library obligations whose proofs need a lemma the fixture imports

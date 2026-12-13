@@ -43,10 +43,10 @@ checked with the Agda its own lock names.  Download the search corpus once,
 from any directory:
 
 ```sh
-# the search corpus (docs/corpora/agda-algebras-v0.1.md):
-gh release download agda-algebras-corpus-v0.1 -R formalverification/agda-native-air \
-  -p corpus.jsonl.gz -D /ABS/PATH/TO/agda-algebras-corpus-v0.1
-gunzip -k /ABS/PATH/TO/agda-algebras-corpus-v0.1/corpus.jsonl.gz
+# the search corpus (docs/corpora/agda-algebras-v0.2.md):
+gh release download agda-algebras-corpus-v0.2 -R formalverification/agda-native-air \
+  -p corpus.jsonl.gz -D /ABS/PATH/TO/agda-algebras-corpus-v0.2
+gunzip -k /ABS/PATH/TO/agda-algebras-corpus-v0.2/corpus.jsonl.gz
 ```
 
 Then install the file in each checkout you work in, after entering its dev
