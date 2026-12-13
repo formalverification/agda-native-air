@@ -2,6 +2,8 @@
 
 # Dataset card — agda-algebras corpus v0.1
 
+**Superseded** by [v0.2](agda-algebras-v0.2.md), cut at agda-algebras v3.0.0 ([#393](https://github.com/formalverification/agda-native-air/issues/393)); this card describes v0.1 as it was cut at `4662373d`, the data behind every report measured before the move.
+
 An agda-strux JSONL corpus of the whole of [`ualib/agda-algebras`][agda-algebras]: one row per definition, carrying the definition's normalized name, its pretty-printed type, a structural encoding of that type, its dependency tokens, and its proof term where it has one.
 
 v0.1 is a re-cut of [v0](agda-algebras-v0.md) at a newer library commit; the schema, the pipeline, and the reading of every statistic are unchanged.  The re-pin exists for one reason: the benchmark tier of issue [#127] is mined from this corpus, and its provenance commitment is that the benchmark's library commit and the corpus's library commit are the same; the tier PR ([#132]) records that commit in `data/benchmarks/README.md` and pins it as the `agda-algebras-src` flake input.  v0.1 was first cut at `a5f9acb5` (2026-08-31); before it was published, the library's FLRP program landed its Kurzweil-surjectivity theorem (ualib/agda-algebras#569) and a follow-up tidy on master, and the corpus moved with it so that work is retrievable.  This card describes the final cut, at `4662373d`.

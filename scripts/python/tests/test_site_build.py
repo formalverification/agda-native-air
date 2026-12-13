@@ -175,6 +175,7 @@ CURATED = {
     "proof-search/overview/index.html",
     "benchmarks/taxonomy/index.html",
     "corpora/agda-stdlib-v0/index.html",
+    "corpora/agda-algebras-v0.2/index.html",
     "corpora/agda-algebras-v0.1/index.html",
     "corpora/agda-algebras-v0/index.html",
     "representation/index.html",

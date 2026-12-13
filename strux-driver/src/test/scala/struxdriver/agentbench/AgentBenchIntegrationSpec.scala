@@ -447,7 +447,7 @@ print("stderr " + tok, file=sys.stderr)
       "--server-bin", bin.toString, "--agda-json-bin", json.toString, "--model", "gpt-6.1-sol", "--wall-cap", "120",
       "--harness", "codex", "--codex-bin", codex.toString,
       "--corpus-stdlib", root.resolve("data/corpora/agda-stdlib/v0/corpus.jsonl").toString,
-      "--corpus-algebras", root.resolve("data/corpora/agda-algebras/v0.1/corpus.jsonl").toString)
+      "--corpus-algebras", root.resolve("data/corpora/agda-algebras/v0.2/corpus.jsonl").toString)
     val console = new java.io.ByteArrayOutputStream()
     val stdout  = System.out
     val exit    = try { System.setOut(new java.io.PrintStream(console, true, "UTF-8")); AgentBench.runWith(args, env).unsafeRunSync() }

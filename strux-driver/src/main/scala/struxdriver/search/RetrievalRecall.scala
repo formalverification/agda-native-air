@@ -82,7 +82,7 @@
   *    ROOT=/path/to/repo
   *    sbt "runMain struxdriver.search.RetrievalRecall
   *          --index $ROOT/data/benchmarks/benchmark-index.jsonl
-  *          --corpus $ROOT/data/corpora/agda-algebras/v0.1/corpus.jsonl
+  *          --corpus $ROOT/data/corpora/agda-algebras/v0.2/corpus.jsonl
   *          --report $ROOT/data/benchmarks/reports/proof-search/<run>/report.json
   *          --project-root $ROOT --out /path/to/recall.json
   *          [--scorers token-overlap,…] [--exclude-target on|off] [--k 8,32]
