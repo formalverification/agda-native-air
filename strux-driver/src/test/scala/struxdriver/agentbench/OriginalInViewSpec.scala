@@ -272,15 +272,22 @@ final class OriginalInViewSpec extends AnyFunSuite with Matchers {
     ("arm162-shell-1", 15, 16), ("arm162-mcp-1", 4, 5), ("arm162-both-1", 16, 16),
     ("arm184-mcp-1", 3, 5), ("arm184-both-1", 14, 15))
 
-  /** A block with the hash of a store path elided from its `file`.  The hash
-    * names a build, not a file: the archive was read against the agda-algebras
-    * the flake built with Agda 2.8.0, and the move to 2.9.0 (issue #234)
-    * rebuilt the same source commit under another hash, so the same file of
-    * the same library now sits under another store path.
+  /** A block with the hash of a store path elided from its `file`, and the
+    * version of agda-algebras' store name.  The hash names a build, not a
+    * file: the archive was read against the agda-algebras the flake built
+    * with Agda 2.8.0, and the move to 2.9.0 (issue #234) rebuilt the same
+    * source commit under another hash, so the same file of the same library
+    * now sits under another store path.  The version names a commit: the
+    * archive was read at 4662373d (`agda-algebras-unstable-2026-09-07`), and
+    * since issue #393 the registry names the release (`agda-algebras-3.0.0`),
+    * whose sources hold every one of the 21 originals, with the same
+    * signature, in the same file.  Every other field of the block is still
+    * compared, so a reading that the release moved would fail here.
     */
   private def storeHashElided(j: io.circe.Json): io.circe.Json =
     j.hcursor.downField("file")
-      .withFocus(_.mapString(_.replaceAll("^/nix/store/[a-z0-9]{32}-", "/nix/store/…-")))
+      .withFocus(_.mapString(_.replaceAll("^/nix/store/[a-z0-9]{32}-", "/nix/store/…-")
+                              .replaceAll("^/nix/store/…-agda-algebras-[^/]+/", "/nix/store/…-agda-algebras-…/")))
       .top.getOrElse(j)
 
   test("the committed archive: every original block is this reading of its transcript, and the counts per arm are the issue's") {
