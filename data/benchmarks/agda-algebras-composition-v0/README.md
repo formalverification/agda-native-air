@@ -363,6 +363,33 @@ any row.  The standard library has none of this vocabulary.
 | 11 | absent | No row mentions `SubdirectEmbedding` in a `⊧` conclusion. |
 | 12 | absent | The one conjunctive hit is the needle `πker`; no file uses `πker` with `⊙-epi`. |
 
+## At agda-algebras v3.0.0
+
+The tier was mined from corpus v0.1 and its golds written at agda-algebras
+`4662373d`.  Since issue [#393] it is checked at the release v3.0.0
+(`a986958a`), and all twelve rows are kept, none repaired or replaced
+(`../README.md`, "The agda-algebras tiers at v3.0.0", has the decision to keep
+the tier in place).  The following held on 2026-12-13:
+
++  **The fixtures**: each obligation checks to its one open hole and nothing
+   else, and each gold checks, with no warning;
++  **The needles**: all 33 `needle:` tags name a definition at the release, in
+   the same module, with a source signature identical to the one at
+   `4662373d`;
++  **The miner's four checks**: `mine_compositions.py` was run over both
+   corpora with the same arguments, `--all --deepen GroupCongruences` (each
+   corpus with the library source it was cut from), and for every row the
+   statements it keeps with that row's needles are the same in both runs:
+   each row is still novel, out of the loop's reach at depth 4, with every
+   needle necessary and nameable.  Over the whole corpus that run keeps 4,680
+   statements of 8,791 at v0.1 and 9,033 of 17,887 at v0.2, from 70 and 84
+   connectives (the release's new lemmas feed more chains; none is an
+   alternative to a needle of these rows);
++  **The novelty check**: the names the release added (484, by corpus v0.2
+   against v0.1) include none that closes a row in one step or replaces a
+   needle; the miner's first and third checks above are that question asked
+   of the whole corpus.
+
 ## The searches, row by row
 
 Counts are hits, from the run of 2026-09-28.
@@ -503,3 +530,4 @@ Counts are hits, from the run of 2026-09-28.
 
 [#160]: https://github.com/formalverification/agda-native-air/issues/160
 [#219]: https://github.com/formalverification/agda-native-air/issues/219
+[#393]: https://github.com/formalverification/agda-native-air/issues/393

@@ -1,7 +1,8 @@
 # Benchmark Suite — `data/benchmarks/`
 
 **Issue**: [M1-5] Curate baseline benchmark (#13)
-**Agda**: 2.9.0  **standard-library**: 2.4.1  (both pinned by `flake.lock`)
+**Agda**: 2.9.0  **standard-library**: 2.4.1  **agda-algebras**: 3.0.0
+(all three pinned by `flake.lock`)
 
 The baseline benchmark is a set of Agda proof obligations with committed gold
 solutions, used as the standard evaluation set for subsequent experiments.
@@ -37,7 +38,9 @@ Domains covered: arithmetic, list, logic, maybe, order.
 
 The **`agda-algebras` tier** (21 obligations, issue #127) is the re-cut second
 half of #13, mined from the agda-algebras corpus so the benchmark and the
-corpus are cut from the same library at the same commit:
+corpus are cut from the same library at the same commit (cut at `4662373d`
+from corpus v0.1, and since issue [#393] checked at the release v3.0.0, the
+commit of corpus v0.2; see "The agda-algebras tiers at v3.0.0" below):
 
 | Tier            | Count | Examples                                                                |
 |-----------------|-------|-------------------------------------------------------------------------|
@@ -109,16 +112,19 @@ Domains: algebra, group, order.
 
 ### agda-algebras tier: selection criteria and provenance
 
-+  **Library commit**: `4662373d281daf0f20a6319f1a46755a45d33293` equal by
-   construction to the corpus provenance commit (dataset card
-   `docs/corpora/agda-algebras-v0.1.md`) and to the `agda-algebras-src` flake
-   input, so the benchmark's library, the corpus's library, and the toolchain's
-   library can never drift apart silently.  Since [#374] the flake checks this
-   commit under standard-library 2.4.1 through one patch
-   (`nix/agda-algebras-4662373d-stdlib-2.4.patch`): its `depend:` line, and
-   five deprecated standard-library names renamed to their replacements, with
-   no definition or signature changed.  All 81 golds type-check under the
-   released Agda 2.9.0.
++  **Library commit**: the tier was cut at
+   `4662373d281daf0f20a6319f1a46755a45d33293` (2026-09-07), the commit of
+   corpus v0.1 (`docs/corpora/agda-algebras-v0.1.md`).  Since [#393] it is
+   checked at agda-algebras v3.0.0, `a986958a6985c3e978148ffbe999e5d2a08f9e25`
+   (2026-12-01), equal to the commit of corpus v0.2
+   (`docs/corpora/agda-algebras-v0.2.md`) and to the `agda-algebras` flake
+   input, so the benchmark's library, the corpus's library, and the
+   toolchain's library cannot drift apart silently.  The move changed no
+   fixture (see "The agda-algebras tiers at v3.0.0" below).  Between [#374]
+   and [#393] the flake checked `4662373d` under standard-library 2.4.1
+   through one patch, its `depend:` line and five deprecated
+   standard-library names; reports measured before [#393] ran against that
+   build.  All 81 golds type-check under the released Agda 2.9.0.
 +  **Corpus-mined**: candidates are corpus rows with `defKind: function`, a body,
    and a *plausibly single-term* proof (length-bounded, transport-marker-free,
    which is an approximation, since the corpus records no per-row clause count;
@@ -159,6 +165,57 @@ Domains: algebra, group, order.
    retrieve, or a constructor, which the retrieval proposer's `defKind` filter
    never proposes; the offline recall instrument (`make proof-search-recall`)
    reports both cases by name rather than counting them as ranking failures.
+
+### The agda-algebras tiers at v3.0.0
+
+Issue [#393] moved the repository from agda-algebras `4662373d` to the
+release v3.0.0 (`a986958a`, 2026-12-01).  Between the two, agda-algebras
+deleted 73 modules (its FLRP program, and the lattice theory beyond the
+lattice foundation, which moved to ualib/agda-lattices), added 9, made every
+module import each name from the module that defines it, and deprecated the
+bracket projections `∣_∣` and `∥_∥` and the combining caret `_̂_`.  Each of
+the three agda-algebras tiers was checked against the release, row by row, as
+follows (2026-12-13):
+
++  **The fixtures**: every obligation checks to its one open hole and
+   nothing else, and every gold checks, with no warning, under the release
+   (41 obligations, 41 golds; and `make eval-benchmark`, 81 of 81);
++  **The names**: every name an index row's `restates:`, `target:`, or
+   `needle:` tag gives (21 originals, 26 library targets, 33 needles) is at
+   the release, in the same module, with a source signature identical to the
+   one at `4662373d`; the three barrels the wholesale stratum opens
+   (`Setoid.Functions`, `Setoid.Homomorphisms`, `Setoid.Subalgebras`)
+   re-export the same submodules;
++  **The tiers' premises**: the hard tier's novelty check and the
+   composition tier's miner, both repeated at the release (each tier's
+   README has the record).
+
+| Tier | Rows | Kept | Repaired | Replaced |
+|---|---|---|---|---|
+| `agda-algebras-v0` | 21 | 21 | 0 | 0 |
+| `agda-algebras-hard-v0` | 8 | 8 | 0 | 0 |
+| `agda-algebras-composition-v0` | 12 | 12 | 0 | 0 |
+
+So the tiers keep their directories, their ids, and their bytes, and no new
+tier version was cut: a version marks a change in what an obligation asks,
+and none changed.  What moved is the library around them, and each tier's
+README says how: the wholesale stratum's haystack holds the names the release
+added to the three barrels' submodules (among them
+`Setoid.Homomorphisms.Noether.FirstIsoTheorem` and
+`Setoid.Homomorphisms.Kernels.pullbackCon`), and some of the hard tier's
+"nearest on disk" lemmas were in the deleted FLRP modules.
+
+**Reading the records measured before the move**.  Every report, run, and
+field report dated before [#393] was measured at `4662373d` (patched for
+standard-library 2.4.1 between [#374] and [#393]), with corpus v0.1; each
+names what it ran against, and both stay readable: the obligations and golds
+are byte for byte the ones they ran, corpus v0.1's card stays where it was,
+and the library at `4662373d` is a commit of ualib/agda-algebras.  Running
+them again exactly as they ran takes this repository at a commit before
+[#393]; this tree registers one agda-algebras, the release, since keeping the
+old one runnable beside it would take a second copy of the library in every
+shell under another library name, the patch kept alive, and a per-row library
+choice in `EvalBenchmark`, the judge, and agda-mcp's default flags.
 
 ### agda-stdlib-haystack tier: design constraints and gates
 
@@ -301,7 +358,10 @@ never see a gold.
 
 **The novelty check**.  A statement belongs in a hard tier only if no proof of
 it is on disk: in the agda-algebras library (the flake's store copy, at the
-commit of the corpus), in the standard library 2.3, or in either corpus.  Each
+commit of the corpus), in the standard library 2.3, or in either corpus.
+Issue [#393] repeated the agda-algebras half at the release, v3.0.0 and
+corpus v0.2, and no verdict moved (`agda-algebras-hard-v0/README.md`, "At
+agda-algebras v3.0.0").  Each
 row was checked four ways, as follows:
 
 +  `search_by_type` through the agda-mcp server over the agda-algebras corpus
@@ -501,10 +561,11 @@ fixture verification is identical with or without them.
 
 ## The agda-algebras library
 
-The library is Nix-managed and its flake pins `ualib/agda-algebras` at the
-benchmark commit as the `agda-algebras-src` input and builds it once into a store
-path with prebuilt `.agdai` interfaces, published to the project Cachix cache;
-the flake's `nixConfig` registers that substituter, so CI and fresh machines
+The library is Nix-managed: the flake's `agda-algebras` input is agda-algebras'
+own flake at the release v3.0.0, the commit the tiers are checked at, and the
+shells register its package, the library with an interface file for every
+module, which agda-algebras' CI publishes to the project Cachix cache; the
+flake's `nixConfig` registers that substituter, so CI and fresh machines
 (after accepting the cache on first use) pull rather than build, and need no
 checkout.  A developer working against a live checkout still overrides it the
 old way:
@@ -529,3 +590,4 @@ library, which carries its own (MIT) license and is not vendored here.  See the
 [#202]: https://github.com/formalverification/agda-native-air/issues/202
 [#219]: https://github.com/formalverification/agda-native-air/issues/219
 [#374]: https://github.com/formalverification/agda-native-air/issues/374
+[#393]: https://github.com/formalverification/agda-native-air/issues/393
