@@ -9,8 +9,8 @@
 #   2) CPU-first by default (portable), GPU opt-in (Linux/NVIDIA).
 #   3) Agda works out-of-the-box with stdlib + agda-dojang + agda-algebras
 #      registered *project-locally* (no ~/.agda needed).  agda-algebras is a
-#      flake input pinned at the benchmark-suite commit (issue #127), built
-#      once into a store path with prebuilt interfaces; AGDA_ALGEBRAS_ROOT
+#      flake input pinned at its release v3.0.0 (issue #393), whose own
+#      package ships an interface file for every module; AGDA_ALGEBRAS_ROOT
 #      overrides it with a live checkout.
 #   4) Optional external Agda libraries (agda-categories, TypeTopology) via
 #      environment variables — no flake edits required.
@@ -105,6 +105,13 @@
 #   Once nixpkgs packages Agda 2.9.0, drop the `agda` input and the standard
 #   library's override, and return to nixpkgs-agda supplying all of it.
 #
+#   agda-algebras comes from the `agda-algebras` input, ualib/agda-algebras
+#   at the commit of the tag v3.0.0 (2026-12-01), as its own flake builds it
+#   (packages.<system>.agda-algebras, issue #393; see the input's comment).
+#   Its URL names the commit, and the benchmark and the corpus records name
+#   it too, so it moves only with a re-check of the benchmark's
+#   agda-algebras tiers and a new corpus cut.
+#
 #   The flake needs Nix 2.28 or later.  Agda's tree holds six empty
 #   directories (the paths of its submodules), which Nix 2.26.3 drops when it
 #   unpacks the tree, so that it computes another hash than the one
@@ -113,6 +120,8 @@
 #   Updating pins (regenerates flake.lock):
 #     nix flake update nixpkgs
 #     nix flake update nixpkgs-agda
+#   (agda and agda-algebras name commits: edit their URLs, then
+#   `nix flake lock`.)
 #
 #
 # AVAILABLE SHELLS
@@ -128,8 +137,8 @@
 {
   description = "agda-native-air: reproducible dev shells for AgdaDojang + Python/Scala (+ optional GPU)";
 
-  # The project binary cache: prebuilt agda-algebras interfaces, the Agda
-  # toolchain, and friends.  Registering it here means a fresh machine PULLS
+  # The project binary cache: agda-algebras with its interfaces (pushed by
+  # agda-algebras' own CI), the Agda toolchain, and friends.  Registering it here means a fresh machine PULLS
   # instead of building (Nix prompts once to trust the substituter); CI
   # configures the same cache via cachix-action (#132 review).
   nixConfig = {
@@ -153,15 +162,25 @@
   # PINNING POLICY above).
   inputs.agda.url = "github:agda/agda/da046d6903b7f587f5add669650e52f378f57834";
 
-  # agda-algebras, pinned at the exact commit the benchmark fixtures and the
-  # corpus were cut from (issue #127; see data/benchmarks/README.md and
-  # docs/corpora/agda-algebras-v0.1.md — the three records must agree).
-  # Packaged below like the standard library: a derivation that typechecks
-  # the library once and ships its .agdai interfaces, so CI and fresh
-  # machines get a warm library from Cachix instead of a per-run rebuild.
-  inputs.agda-algebras-src = {
-    url = "github:ualib/agda-algebras/4662373d281daf0f20a6319f1a46755a45d33293";
-    flake = false;
+  # agda-algebras v3.0.0: ualib/agda-algebras at the commit of the tag v3.0.0
+  # (released 2026-12-01; Zenodo 10.5281/zenodo.24706697), the commit the
+  # benchmark's agda-algebras tiers were checked at and corpus v0.2 was cut
+  # from (issue #393; see data/benchmarks/README.md and
+  # docs/corpora/agda-algebras-v0.2.md: the three records must agree).
+  #
+  # The shells register the library as agda-algebras' own flake packages it,
+  # packages.<system>.agda-algebras: its sources, its library file, and an
+  # interface file for every module, built by its CI and pushed to the
+  # formalverification cache (ualib/agda-algebras#644).  Measured 2026-12-13
+  # for issue #393: registered beside this flake's standard library (a store
+  # path other than the one it was built against, the same 2.4.1 source),
+  # the 343 modules load from those interfaces and none is checked again.
+  # Its `agda` input follows ours: both name Agda's v2.9.0 commit with the
+  # same narHash, so the package's derivation, and its cache entry, stay
+  # agda-algebras' own.  Its nixpkgs does not follow, for the same reason.
+  inputs.agda-algebras = {
+    url = "github:ualib/agda-algebras/a986958a6985c3e978148ffbe999e5d2a08f9e25";
+    inputs.agda.follows = "agda";
   };
 
   # The github-project roadmap engine (docs/GITHUB_PROJECT.md tooling),
@@ -170,7 +189,7 @@
   # targets and issue #92.
   inputs.github-project.url = "github:williamdemeo/github-project";
 
-  outputs = { self, nixpkgs, nixpkgs-agda, agda, github-project, agda-algebras-src }:
+  outputs = { self, nixpkgs, nixpkgs-agda, agda, github-project, agda-algebras }:
   let
     systems = [ "x86_64-linux" "aarch64-darwin" "x86_64-darwin" ];
 
@@ -259,50 +278,17 @@
       };
 
     # ---- Helper: flake-pinned agda-algebras ----------------------------------
-    # Same packaging shape as the Nix stdlib: $out carries the .agda-lib, src/,
-    # and prebuilt _build/2.9.0 interfaces.  The pinned agdaPackages builder's
-    # default buildPhase is `agda --build-library`, which type-checks every
-    # module the .agda-lib exposes.  Measured at the 2026-09-07 pin: all 407
-    # committed modules interfaced, a 59 MB store path built in about 2
-    # minutes cold under Agda 2.9.0 (issue #234; 85 MB and about 15 minutes
-    # under nixpkgs' 2.8.0, a build with the `debug` flag, so the ratio
-    # compares two binaries, not two versions).  The build's warnings are the
-    # library's 951 UserWarning deprecations, as under 2.8.0, and three
-    # FixityDeclarationForNonOperator, new in 2.9.0, for fixities of closed
-    # operators that agda-algebras removed after this commit.  (The library's
-    # Everything.agda barrel is generated and git-ignored
-    # upstream, so it is absent from the flake source; the builder takes no
-    # everythingFile argument, per the #132 review.)  Must use the same
-    # agdaPackages set as mkAgdaEnv so the library is checked by the same
-    # Agda + stdlib the shells use.
-    #
-    # The commit stays the benchmark's and the corpus's (issue #374 chose it
-    # over a re-cut at a newer one), moved to standard-library 2.4.1 by one
-    # patch, nix/agda-algebras-4662373d-stdlib-2.4.patch, as follows:
-    #   +  its agda-algebras.agda-lib says `depend: standard-library-2.3`, an
-    #      exact name that 2.4.1 (`standard-library-2.4`) does not satisfy;
-    #   +  five names 2.4 deprecates (`_×-dec_`, `_→-dec_`, `_⊎-dec_`,
-    #      `¬∀⟶∃¬`, `¬∀⟶∃¬-smallest`) become their documented replacements,
-    #      the renames agda-algebras made upstream (ualib/agda-algebras PR
-    #      #642).  Without them the build raised 104 new warnings in 16
-    #      modules the benchmark fixtures import, and Agda replays an
-    #      imported module's warnings, so 58 of the 162 fixture checks, and
-    #      agda-mcp's check_file on them, printed about 30 of them each.
-    # Measured 2026-11-24 under the released Agda 2.9.0: all 407 modules
-    # check, and the warning positions are exactly the nightly's 954.  The
-    # patch's header says how it was made; a patch that no longer applies
-    # fails the build.
-    mkAgdaAlgebrasPkg = ap: ap.mkDerivation {
-      pname = "agda-algebras";
-      version = "unstable-2026-09-07";
-      src = agda-algebras-src;
-      patches = [ ./nix/agda-algebras-4662373d-stdlib-2.4.patch ];
-      buildInputs = [ ap.standard-library ];
-      meta = {
-        description = "The Agda Universal Algebra Library, pinned at the benchmark-suite commit";
-        homepage = "https://github.com/ualib/agda-algebras";
-      };
-    };
+    # agda-algebras' own package (see the input's comment): $out carries the
+    # library file, src/, and _build/2.9.0/ with an interface file for each
+    # of the release's 343 modules, built from src/ and the library file alone
+    # with no Agda option, so a check here that passes none loads them.  It
+    # is built with agda-algebras' standard library, the same 2.4.1 source as
+    # agdaPkgs' at another store path, and registered beside agdaPkgs' one,
+    # its interfaces still load with no module checked again (measured
+    # 2026-12-13, issue #393).  Until #393 this flake built the library itself
+    # (mkAgdaAlgebrasPkg) at 4662373d, the commit benchmark and corpus v0.1
+    # were cut from, patched for standard-library 2.4.1.
+    agdaAlgebrasPkg = system: agda-algebras.packages.${system}.agda-algebras;
 
     # ---- Helper: the shells' Agda version guards -----------------------------
     # Warnings, not errors, as in agda-algebras: whoever moved a pin (the
@@ -320,7 +306,7 @@
 
     # ---- Helper: complete Agda shell setup ------------------------------------
     # Single entry-point for all Agda configuration in any devShell.
-    # Call as: ${mkAgdaShellSetup agdaPkgs.standard-library (mkAgdaAlgebrasPkg agdaPkgs)}
+    # Call as: ${mkAgdaShellSetup agdaPkgs.standard-library (agdaAlgebrasPkg system)}
     #
     # What it does (in order):
     #   1. Locates the repo root via git (falls back to $PWD).
@@ -515,10 +501,10 @@
       }
 
       # agda-algebras defaults to the flake-pinned store copy when no live
-      # checkout is named: the pin is the SAME commit the benchmark fixtures
-      # and the corpus were cut from, and the store copy ships prebuilt
-      # .agdai interfaces (Cachix-cached), so CI and fresh machines pay a
-      # download, not a library build.  Exporting AGDA_ALGEBRAS_ROOT before
+      # checkout is named: the pin is the SAME commit the benchmark's
+      # agda-algebras tiers were checked at and the corpus was cut from, and
+      # the store copy ships prebuilt .agdai interfaces (Cachix-cached), so CI
+      # and fresh machines pay a download, not a library build.  Exporting AGDA_ALGEBRAS_ROOT before
       # entering the shell still overrides it, exactly as before.
       _AGDA_ALGEBRAS_SOURCE="live checkout"
       if [ -z "$AGDA_ALGEBRAS_ROOT" ]; then
@@ -663,11 +649,12 @@
   in {
     formatter = forAllSystems ({ pkgsStable, ... }: pkgsStable.nixpkgs-fmt);
 
-    # The flake-pinned agda-algebras with prebuilt interfaces, exposed so CI
-    # (and a developer warming the Cachix cache) can build it explicitly:
-    #   nix build .#agda-algebras && cachix push formalverification result
-    # The Agda-capable devShells depend on it via mkAgdaShellSetup, so the
-    # first `nix develop` after a pin bump builds (or downloads) it too.
+    # The flake-pinned agda-algebras with prebuilt interfaces, agda-algebras'
+    # own package re-exported, so CI and a developer can fetch it explicitly:
+    #   nix build .#agda-algebras
+    # agda-algebras' CI pushes it to the formalverification cache.  The
+    # Agda-capable devShells depend on it via mkAgdaShellSetup, so the first
+    # `nix develop` after a pin bump downloads it too.
     #
     # The pinned Agda 2.9.0 wrapped with the pinned standard library: the very
     # `agda` the Agda-capable devShells put on PATH (agdaPinnedEnv below), so an
@@ -675,9 +662,9 @@
     # also a garbage-collector root:
     #   nix build .#agda -o ~/.cache/agda-native-air/agda
     # See CONTRIBUTING.md, "Editing Agda in Emacs".
-    packages = forAllSystems ({ pkgsAgda, agdaPkgs, ... }: {
+    packages = forAllSystems ({ system, pkgsAgda, agdaPkgs, ... }: {
       agda          = mkAgdaEnv pkgsAgda agdaPkgs;
-      agda-algebras = mkAgdaAlgebrasPkg agdaPkgs;
+      agda-algebras = agdaAlgebrasPkg system;
     });
 
     # Roadmap-engine apps re-exported under a ghproject- prefix, so
@@ -710,7 +697,7 @@
 
         # The Agda configuration every Agda-capable shell runs (stdlib +
         # agda-dojang + the flake-pinned agda-algebras), and its version guards.
-        agdaShellSetup = mkAgdaShellSetup agdaPkgs.standard-library (mkAgdaAlgebrasPkg agdaPkgs);
+        agdaShellSetup = mkAgdaShellSetup agdaPkgs.standard-library (agdaAlgebrasPkg system);
         agdaGuard      = agdaVersionGuard agdaPkgs;
 
         # The backend shell's Haskell package set: Agda's own nixpkgs' GHC
