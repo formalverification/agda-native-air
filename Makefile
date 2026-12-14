@@ -809,13 +809,17 @@ agda-mcp-launcher-smoke:
 # row depends on whether this checkout's tracked files are modified (a dirty
 # tree makes nix develop evaluate the flake again), so the target says which.
 # LAUNCH_TIME_CORPUS= (empty) drops --corpus, whose load the server finishes
-# before it answers.  Run it outside nix develop, as a client would start it.
+# before it answers.  The Agda, the registry, and the corpus default to the
+# registration's: the agda-algebras checkout's own .agda/bin/agda and
+# .agda/libraries, and agda-algebras corpus v0.2 (v0.1 before issue #393),
+# read here from this checkout's data/ (the registration names main's).
+# Run it outside nix develop, as a client would start it.
 LAUNCH_TIME_RUNS      ?= 5
 LAUNCH_TIME_FROM      ?= $(AGDA_ALGEBRAS_ROOT)
 LAUNCH_TIME_BIN       ?= $(shell ls -t "$(AGDA_MCP_DIR)"/dist-newstyle/build/*/ghc-*/agda-mcp-*/x/agda-mcp/build/agda-mcp/agda-mcp 2>/dev/null | head -1)
-LAUNCH_TIME_AGDA      ?= $(HOME)/.cache/agda-algebras/agda-root/bin/agda
-LAUNCH_TIME_LIBRARIES ?= $(HOME)/.cache/agda-algebras/libraries
-LAUNCH_TIME_CORPUS    ?= $(PROJECT_ROOT)/data/corpora/agda-algebras/v0.1/corpus.jsonl
+LAUNCH_TIME_AGDA      ?= $(LAUNCH_TIME_FROM)/.agda/bin/agda
+LAUNCH_TIME_LIBRARIES ?= $(LAUNCH_TIME_FROM)/.agda/libraries
+LAUNCH_TIME_CORPUS    ?= $(PROJECT_ROOT)/data/corpora/agda-algebras/v0.2/corpus.jsonl
 # The registration's arguments after its --cwd, which the launcher rows pass
 # as the literal ${PWD} (the launcher substitutes it) and the direct row as
 # the directory itself (the server refuses an unexpanded variable).
