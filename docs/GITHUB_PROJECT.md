@@ -1148,6 +1148,39 @@ agda-mcp is the reason to do it soon.  Sessions in agda-algebras run the server 
 [agda-release]: https://github.com/agda/agda/releases/tag/v2.9.0
 [stdlib-release]: https://github.com/agda/agda-stdlib/releases/tag/v2.4.1
 
+---
+
+### Issue M0-23: Move to agda-algebras v3.0.0: the benchmark tiers and the corpus, re-cut at the release (#393)
+
+**Labels:** `eval`, `infrastructure`, `reproducibility`, `M0: migration + infrastructure`
+
+## Description
+
+agda-algebras released v3.0.0 on 2026-12-01: the tag names commit `a986958a6985c3e978148ffbe999e5d2a08f9e25`, and Zenodo archived it as [10.5281/zenodo.24706697](https://doi.org/10.5281/zenodo.24706697).  This repository pins agda-algebras at `4662373d` (2026-09-07), the commit its benchmark fixtures and its corpus were cut from ([#127]; `data/benchmarks/README.md` and `docs/corpora/agda-algebras-v0.1.md`, which the flake says must agree), and [#374] chose to keep that commit when it moved to the released Agda 2.9.0, carrying it to standard-library 2.4.1 by a patch (`nix/agda-algebras-4662373d-stdlib-2.4.patch`).  William decided on 2026-12-01 to move this repository to the release; this issue does that, which means re-cutting the benchmark's agda-algebras tiers and the corpus at the release, not only moving a pin.
+
+What moves, checked 2026-12-01 against agda-algebras' history:
+
++  **The library**: 407 modules at `4662373d`, 343 at the release.  Between them agda-algebras moved its lattice theory beyond the foundation to a library of its own, and its research-specific modules out, made every module import each name from the module that defines it, deprecated the bracket projections `∣_∣` and `∥_∥` and the combining-caret `_̂_` in its live trees, and moved to the released Agda 2.9.0 and standard library 2.4.1 itself, so the patch is no longer needed.
++  **The toolchain does not move**: agda-algebras' flake builds Agda at the tag v2.9.0 (`da046d69`), the commit this repository's `agda` input names.
+
+## Tasks
+
++  [ ] Decide, and record in the pull request, how the old records stay readable: the corpus v0.1 card and the tiers cut at `4662373d` are the data behind every report and field report measured so far, so they stay as dated records (a new corpus card, v0.2, and new tier versions beside the old ones), or the old tiers are kept runnable at their own pin.  Recommend one.
++  [ ] `flake.nix`: `agda-algebras-src` at the commit the tag names; the patch dropped; the package's `version`; the comments that say why the commit was kept.  Consider whether agda-algebras' own exported package (`packages.<system>.agda-algebras`, its interfaces in the formalverification cache) can replace this repository's build of it, given that this flake's Agda package set is its own (`nixpkgs-agda`); measure before deciding.
++  [ ] The benchmark: re-cut the `agda-algebras`, `agda-algebras-hard` and `agda-algebras-composition` tiers at the release (21, 8 and 12 obligations at `4662373d`): every fixture checks, every gold checks, and every name a fixture or gold uses exists at the release (some modules moved out, and some names are deprecated); record what changed, obligation by obligation.
++  [ ] The corpus: cut v0.2 at the release with the pipeline of v0.1, under the released Agda 2.9.0 and standard library 2.4.1, with its card and `provenance.json`, `stats.json` and `coverage.json`.
++  [ ] The texts that state the current pin: `data/benchmarks/README.md`, `docs/HowToRun.md`, the corpus cards, and the plan's hand-written lines; dated reports and field reports stay as they are.
++  [ ] The checks the benchmark and the corpus have (the fixture checks, `make backend-test`, `make check`) and CI.
+
+## Acceptance criteria
+
++  [ ] `agda-algebras-src` names the commit the tag v3.0.0 names, with no patch, and every shell and CI job builds.
++  [ ] The re-cut tiers and corpus v0.2 agree with one another and with the flake, as the flake's comment requires, and the old records say what they were cut from.
++  [ ] The pull request says which obligations changed and why, and gives corpus v0.2's figures beside v0.1's.
+
+[#127]: https://github.com/formalverification/agda-native-air/issues/127
+[#374]: https://github.com/formalverification/agda-native-air/issues/374
+
 <!-- END GENERATED: milestone-0 -->
 
 ---

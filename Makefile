@@ -1060,7 +1060,7 @@ extract-lib: _ensure-dirs _check-sbt _check-spark build-agda-json $(EXTRACT_LIB_
 # `corpus` works outside a Nix shell (the Agda version then records as
 # "unknown"); `corpus-nix` runs it in .#backend so the provenance record can
 # ask the pinned `agda` its version.
-CORPUS_VERSION      ?= v0.1
+CORPUS_VERSION      ?= v0.2
 CORPUS_OUT_DIR      ?= $(DATA)/corpora/$(LIB_NAME)/$(CORPUS_VERSION)
 CORPUS_JSONL        ?= $(CORPUS_OUT_DIR)/corpus.jsonl
 CORPUS_CARD         ?= $(PROJECT_ROOT)/docs/corpora/$(LIB_NAME)-$(CORPUS_VERSION).md
@@ -1152,7 +1152,7 @@ corpus-mcp-smoke:
 # write the survivors, ranked, as JSONL.  The library source is the one the
 # corpus was extracted from; by default the agda-algebras line of the registry
 # the dev shell writes ($(AGDA_DIR)/libraries), with its `include: src`.
-COMPOSITIONS_CORPUS      ?= data/corpora/agda-algebras/v0.1/corpus.jsonl
+COMPOSITIONS_CORPUS      ?= data/corpora/agda-algebras/v0.2/corpus.jsonl
 COMPOSITIONS_LIBRARY_SRC ?= $(patsubst %/agda-algebras.agda-lib,%/src,$(shell grep -s '/agda-algebras.agda-lib$$' "$(AGDA_DIR)/libraries" | head -1))
 COMPOSITIONS_OUT         ?= data/benchmarks/reports/compositions/candidates.jsonl
 COMPOSITIONS_ARGS        ?=
@@ -1984,7 +1984,9 @@ AGENT_BENCH_SAFE            ?= on
 AGENT_BENCH_PERSIST         ?= off
 AGENT_BENCH_CLAUDE_BIN      ?= claude
 AGENT_BENCH_CORPUS_STDLIB   ?= data/corpora/agda-stdlib/v0/corpus.jsonl
-AGENT_BENCH_CORPUS_ALGEBRAS ?= data/corpora/agda-algebras/v0.1/corpus.jsonl
+# agda-algebras rows are given corpus v0.2, cut at the release v3.0.0 that the
+# shells register (issue #393); runs before it were given v0.1, cut at 4662373d.
+AGENT_BENCH_CORPUS_ALGEBRAS ?= data/corpora/agda-algebras/v0.2/corpus.jsonl
 AGENT_BENCH_RUN_ID          ?= agent-$(AGENT_BENCH_MODEL)-$(shell date -u +%Y%m%dT%H%M%SZ)
 AGENT_BENCH_PRICES          ?=
 AGENT_BENCH_HARNESS         ?= claude

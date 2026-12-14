@@ -40,5 +40,36 @@ same module on every row.
 | 20 | `algebras-kernels-ker-con` | non-obvious | Setoid.Homomorphisms.Kernels (agda-algebras) | record-assembly |
 | 21 | `algebras-kernels-ker-in-con` | non-obvious | Setoid.Homomorphisms.Kernels (agda-algebras) | identity-function |
 
+## At agda-algebras v3.0.0
+
+The tier was cut at agda-algebras `4662373d`, from corpus v0.1.  Since issue
+[#393] it is checked at the release v3.0.0 (`a986958a`), and it changed in
+nothing: all 21 rows are kept, none repaired or replaced.
+`../README.md`, "The agda-algebras tiers at v3.0.0", has the decision to keep
+the tier in place and what a record measured before the move was measured
+against.  For these rows, the following held at the release on 2026-12-13:
+
++  **The fixtures**: each obligation checks to its one open hole and nothing
+   else, and each gold checks, with no warning; no fixture uses the names the
+   release deprecates (`∣_∣`, `∥_∥`, `_̂_`);
++  **The originals**: every row's `restates:` original is at the release in
+   the module the table above names, with a source signature identical to
+   the one at `4662373d`; so is every library `target:` (the record
+   constructors `mkIsHom` and `mkcon` by their records' `constructor`
+   lines);
++  **The wholesale haystack**: the three barrels the `stratum:wholesale`
+   rows open (`Setoid.Functions`, `Setoid.Homomorphisms`,
+   `Setoid.Subalgebras`) re-export the same submodules.  By corpus v0.2
+   against v0.1, those submodules hold 11 names they did not, all under
+   `Setoid.Homomorphisms` (among them `Noether.FirstIsoTheorem`,
+   `Kernels.pullbackCon`, `Products.×-proj₁`, and `Isomorphisms.×ᴬ-≅`),
+   and lack only generated names: those of v0.1's toolchain and of the
+   library's former `--cubical-compatible` (`transp-…`, `hcomp-…`,
+   `generalizedField-…`), and one record constructor whose generated name
+   moved (`Setoid.Subalgebras.Properties.constructor`, now
+   `….IsPreorder.constructor`).  So a wholesale row opens slightly more at the
+   release; no added name restates a row.
+
 [#127]: https://github.com/formalverification/agda-native-air/issues/127
 [#219]: https://github.com/formalverification/agda-native-air/issues/219
+[#393]: https://github.com/formalverification/agda-native-air/issues/393

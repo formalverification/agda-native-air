@@ -82,6 +82,7 @@ exclude_docs: |
   !benchmarks/taxonomy.md
   !corpora/
   !corpora/agda-stdlib-v0.md
+  !corpora/agda-algebras-v0.2.md
   !corpora/agda-algebras-v0.1.md
   !corpora/agda-algebras-v0.md
   !representation.md
@@ -275,6 +276,7 @@ nav:
       - The obligations: https://github.com/formalverification/agda-native-air/tree/main/data/benchmarks
   - The corpora:
       - "agda-stdlib v0": corpora/agda-stdlib-v0.md
+      - "agda-algebras v0.2": corpora/agda-algebras-v0.2.md
       - "agda-algebras v0.1": corpora/agda-algebras-v0.1.md
       - "agda-algebras v0": corpora/agda-algebras-v0.md
       - The row schema: representation.md

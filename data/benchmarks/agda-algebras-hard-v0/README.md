@@ -137,6 +137,49 @@ side has.
 Summary: rows 10, 11, 12, 15, 17, and 18 are absent; rows 13, 14, and 16 are
 partly on disk.  Row 15 is dropped, as not provable as posed.
 
+## At agda-algebras v3.0.0
+
+The tier was posed, and its novelty checked, at agda-algebras `4662373d`.
+Since issue [#393] it is checked at the release v3.0.0 (`a986958a`), and all
+eight rows are kept, none repaired or replaced: each obligation checks to its
+one open hole and nothing else, and each gold checks, with no warning
+(`../README.md`, "The agda-algebras tiers at v3.0.0", has the decision to keep
+the tier in place).  The novelty check was repeated for the agda-algebras
+half on 2026-12-13, and no verdict moved, as follows:
+
++  **What could move a verdict**.  Only a name the release added: the
+   release deleted 73 modules and added 9, and by corpus v0.2 against v0.1
+   it holds 484 names v0.1 did not.  Those in group theory are the center
+   of a nonabelian simple group and its lemmas (`Simple.S.center`,
+   `center-isNormalSubgroup`, `center-trivial`) and records of the coset
+   action (`IndexAction.ActionKernel`); those in universal algebra are the
+   direct decompositions (`Setoid.Decompositions`), permutability
+   (`Setoid.Congruences.Permutability`), the first isomorphism theorem, and
+   the inverse image of a congruence (`Kernels.pullbackCon`, a definition
+   with no lemma about a composite).  None states or implies a row.
++  **The `grep` over the release's sources**, with each row's terms as
+   below: rows 11, 12, and 14 find no file, as before; rows 13, 16, and 17
+   find the files they found before less the FLRP ones, which the release
+   deleted; row 10 finds four of its five
+   files, all but `FLRP.Parachute.Basic`; row 18 finds, beside
+   `Setoid.Homomorphisms.Properties` and
+   `Setoid.Subalgebras.Subdirect.Irreducible`, the new
+   `Setoid.Decompositions.FactorPairs` and `Setoid.Decompositions.Products`,
+   whose kernels are those of an isomorphism's coordinate maps
+   (`≅×-kerˡ`, `≅×-kerʳ`), not of a composite with an injective map.
++  **The conjunctive search over corpus v0.2**, with each row's fragments
+   as below, matched as case-insensitive substrings of a row's printed
+   type: every count is at or below v0.1's under the same match, and no
+   hit is new (every v0.2 hit is a v0.1 hit by name).  That match
+   approximates the server's, so its counts over v0.1 differ from those
+   recorded below (15 against 18 for row 10's first search, for example);
+   the comparison is between the two corpora under one match.
++  **The nearest lemmas**.  The table above cites two FLRP lemmas,
+   `FLRP.Bridge`'s `reflx` (row 16) and `H⊆Kθ` (row 17), which are no
+   longer on disk.  Neither verdict rested on them: row 16's first conjunct
+   is the inclusion `N⊆M` itself, and row 17 is absent with its nearest
+   lemma gone.  Every other lemma the table cites is at the release.
+
 ## The searches, row by row
 
 Counts are hits, from the runs of 2026-09-26.
@@ -235,3 +278,4 @@ Counts are hits, from the runs of 2026-09-26.
 
 [#189]: https://github.com/formalverification/agda-native-air/issues/189
 [#219]: https://github.com/formalverification/agda-native-air/issues/219
+[#393]: https://github.com/formalverification/agda-native-air/issues/393

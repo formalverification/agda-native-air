@@ -107,8 +107,9 @@ nix develop .#backend
 
 Every Agda-equipped shell registers three libraries by default:
 `standard-library` (Nix-managed), the repo-local `agda-dojang`, and
-`agda-algebras`, the last from the `agda-algebras-src` flake input, a store
-copy pinned at the benchmark-suite commit with prebuilt `.agdai` interfaces
+`agda-algebras`, the last from the `agda-algebras` flake input, agda-algebras'
+own package at its release v3.0.0 (the commit the benchmark's agda-algebras
+tiers are checked at, issue #393) with an interface file for every module
 (pulled from the project Cachix cache, which the flake's `nixConfig` registers as a substituter — Nix asks once to trust it — so no library build; see `data/benchmarks/README.md`).
 Setting `AGDA_ALGEBRAS_ROOT` before entering the shell overrides the pin with
 a live checkout; `agda-categories` and `TypeTopology` remain opt-in the same
@@ -669,12 +670,12 @@ Default library: `LIB_NAME=agda-algebras`
   * `data/agda-algebras/raw/run-manifest.json`: the driver's record: run
     configuration, a coverage summary, and one entry per module attempted
     (`ok`, `rows`, `seconds`, `validateErrors`)
-* Assembled corpus (from `make corpus`; `$(CORPUS_VERSION)` defaults to `v0.1`):
+* Assembled corpus (from `make corpus`; `$(CORPUS_VERSION)` defaults to `v0.2`):
 
-  * `data/corpora/agda-algebras/v0.1/corpus.jsonl` + `corpus.jsonl.gz`
-  * `data/corpora/agda-algebras/v0.1/coverage.json`
-  * `data/corpora/agda-algebras/v0.1/provenance.json`
-  * `data/corpora/agda-algebras/v0.1/stats.json` + `stats.md`
+  * `data/corpora/agda-algebras/v0.2/corpus.jsonl` + `corpus.jsonl.gz`
+  * `data/corpora/agda-algebras/v0.2/coverage.json`
+  * `data/corpora/agda-algebras/v0.2/provenance.json`
+  * `data/corpora/agda-algebras/v0.2/stats.json` + `stats.md`
 
 All of the above is gitignored; the committed description of a published corpus
 is its dataset card under `docs/corpora/`.
@@ -1036,17 +1037,17 @@ means, and Agda's own exit code, which the verdict is read from).  See
 `search_by_type`, and `get_dependencies` appear in `tools/list` only when a corpus is
 loaded, so a registration without one shows 10 tools in `/mcp` rather than 13 (14 with
 `search_in_scope` exposed); the proof-state tools do not need one.  The released agda-algebras corpus
-(v0.1: 13,123 rows, taken at agda-algebras commit `4662373d`) is one download:
+(v0.2: 8,244 rows, taken at agda-algebras v3.0.0, commit `a986958a`) is one download:
 
 ```sh
-gh release download agda-algebras-corpus-v0.1 -R formalverification/agda-native-air \
-  -p corpus.jsonl.gz -D /abs/path/to/agda-algebras-corpus-v0.1
-gunzip -k /abs/path/to/agda-algebras-corpus-v0.1/corpus.jsonl.gz
+gh release download agda-algebras-corpus-v0.2 -R formalverification/agda-native-air \
+  -p corpus.jsonl.gz -D /abs/path/to/agda-algebras-corpus-v0.2
+gunzip -k /abs/path/to/agda-algebras-corpus-v0.2/corpus.jsonl.gz
 ```
 
 The corpus describes the library at the commit it was taken from, so a lemma your
 branch has added since is visible to the proof-state tools but not to the search tools.
-[`docs/corpora/agda-algebras-v0.1.md`](corpora/agda-algebras-v0.1.md) records its
+[`docs/corpora/agda-algebras-v0.2.md`](corpora/agda-algebras-v0.2.md) records its
 digests and how to rebuild it.  The server logs how many entries it loaded at startup,
 so you can confirm it took.  Retrieval is independent of the proof-state tools; it
 neither requires nor affects library registration.

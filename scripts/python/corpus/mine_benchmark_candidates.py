@@ -16,7 +16,7 @@ Description: Mine benchmark-obligation candidates from a library corpus.
   Usage, from the repository root:
 
     python3 scripts/python/corpus/mine_benchmark_candidates.py \
-      --corpus data/corpora/agda-algebras/v0.1/corpus.jsonl.gz \
+      --corpus data/corpora/agda-algebras/v0.2/corpus.jsonl.gz \
       --namespaces Overture,Setoid --max-body-chars 250
 
   Candidate rows (a projection of the corpus row: name, module, type,

@@ -142,8 +142,8 @@ What the two commands give you is as follows:
 +  each `-o` link is a garbage-collector root, so `nix-collect-garbage` cannot
    delete the Agda, the standard library it wraps, or the agda-algebras copy the
    registry names;
-+  after a pin moves (`flake.lock`, or the `agda` input or `stdlibRev` in
-   `flake.nix`), the same two commands, run from a checkout at the new pin,
++  after a pin moves (`flake.lock`, or the `agda` or `agda-algebras` input or
+   `stdlibRev` in `flake.nix`), the same two commands, run from a checkout at the new pin,
    point the links at the new store paths; each checkout's registry still names
    the old pin's paths until its shell writes it again (below), and those paths
    are no longer rooted, so re-enter the shell there too.

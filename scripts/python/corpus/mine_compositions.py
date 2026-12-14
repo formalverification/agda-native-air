@@ -56,7 +56,7 @@ Description: Mine candidate rows for the benchmark's composition tier (issue
   directory of agda-algebras in `$AGDA_DIR/libraries`):
 
     python3 scripts/python/corpus/mine_compositions.py \\
-      --corpus data/corpora/agda-algebras/v0.1/corpus.jsonl \\
+      --corpus data/corpora/agda-algebras/v0.2/corpus.jsonl \\
       --library-src /nix/store/<hash>-agda-algebras-.../src \\
       --out data/benchmarks/reports/compositions/candidates.jsonl
 
