@@ -45,3 +45,34 @@ no CI job builds; a one-line repair on a scratch copy made it pass.
    older era, so there were no goals to explore and no holes to fill; the
    time went into rechecking import closures from source, which
    `check_project` would have spent the same way.
+
+## Continued, 2026-12-14: a guard added by another branch
+
+Another session's pull request guarded the rule's value-conservation premises
+with the transaction's validity flag, and left in its description a proposed
+repair for the stack, written from reading alone.  This session rehearsed the
+rebase onto that pull request in a detached worktree of the main repository,
+applied the proposal, and gated the result; the proposal held except for one
+proof it had not foreseen.
+
++  **Tools used**.  None, again; the edited files were again in sibling
+   worktrees.  The rebase had one conflict, at the line where the other
+   branch added the flag to a hypothesis that this stack removes; a script
+   resolved it.  The first batch check of the proposal stopped at
+   `IllTypedPatternAfterWithAbstraction`: a lemma that rewrites by the flag
+   bound its step derivation with an as-pattern, and once a premise inside
+   that derivation mentioned the flag, the rewrite made the as-pattern
+   ill-typed.  Moving the rewrite into a `where`-bound helper that takes the
+   derivation without naming it passed on the next run.  The closures then
+   rechecked 45, 45 and 246 modules with no warnings, and the test library's
+   41 modules checked in one aggregated run.
++  **What worked**.  The launcher accepted the detached worktree, where it had
+   refused the plain scratch copy the day before, so the whole rehearsal,
+   closure included, ran outside the branches' own worktrees.
++  **What was awkward or missing**.  Nothing new beyond the sibling-worktree
+   limit above.  Agda's own hint at the error ("perhaps you can replace it by
+   `_`?") pointed at the right pattern.
++  **Command line comparison**.  The command line was again the efficient
+   loop.  The break showed only when the whole lemma was checked, and a goal
+   display at a hole would not have revealed it earlier; `check_file` would
+   have reported the same error from the same batch run.
