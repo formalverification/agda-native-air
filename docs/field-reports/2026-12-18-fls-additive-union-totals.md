@@ -8,7 +8,7 @@
 +  **Effort**: not recorded.
 +  **Repository**: IntersectMBO/formal-ledger-specifications.
 +  **Issue or pull request**: not named.
-+  **Tools called**: check_file 20, fill_hole 4, get_goal 1.
++  **Tools called**: check_file 21, fill_hole 4, get_goal 1.
 
 The session proved, for every commutative monoid, that the total of an
 additive union of two finite maps (agda-sets' `_∪⁺_`) is the monoid product of
@@ -55,3 +55,36 @@ no warnings.  A rehearsal in a scratch worktree on another branch, replacing a
    verdicts the command line was the right loop: the change sits under a
    prelude that nearly every module imports, so the useful checks were the
    closure and the test library, run detached from one script.
+
+## Later the same day
+
+The session went on to measure the library module's cold check, speed up its
+slowest proof, move lemmas between pull requests, and rebase and re-gate three
+stacked branches.  `--profile=definitions` put a quarter of the module's check
+in one older lemma.  Moving its `with` into a small eliminator did not help on
+its own (the cost moved to the new helper, by the same profile); passing the
+maps the proof applies by name, rather than leaving unification to recover
+them through the union's definition, did, together with the eliminator.  The
+module's cold check went from 28.2 and 28.4 s to 21.9 and 21.7 s (pinned
+core).  Morning runs of the same check took twice as long, so a timing is
+worth repeating beside its control.
+
++  **Tools used**.  `check_file` once, on a module in a second worktree of the
+   same library.  It failed in 106 ms with `AmbiguousTopLevelModuleName`: the
+   server's library registry names the first worktree's library file, the
+   project root resolved to the second worktree, and so both copies of the
+   module were in scope.
++  **What worked**.  The diagnostic named both files, so the cause was plain
+   at once.
++  **What was awkward or missing**.  A session that works across several
+   worktrees of one library (a branch stacked on the first, three rebased
+   branches, a fix on the base) can use the server for only the worktree its
+   registration names.  A registry built from the file's nearest library file,
+   or a per-call override, would have kept the loop in the server.
++  **Command line comparison**.  Everything else ran on the command line, for
+   reasons beyond the registry: timing needs a pinned core and a memory cap
+   (`taskset` inside a systemd scope), profiling needs `--profile=internal`
+   and `--profile=definitions`, and the gates were whole closures and the test
+   library, run in bounded background services.  The server's `check_file`
+   runs Agda with no memory cap, so it is not the tool for a first check of a
+   module whose cost is unknown.
