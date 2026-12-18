@@ -8,7 +8,7 @@
 +  **Effort**: not recorded.
 +  **Repository**: IntersectMBO/formal-ledger-specifications.
 +  **Issue or pull request**: not named.
-+  **Tools called**: check_file 21, fill_hole 4, get_goal 1.
++  **Tools called**: check_file 23, fill_hole 4, get_goal 1.
 
 The session proved, for every commutative monoid, that the total of an
 additive union of two finite maps (agda-sets' `_∪⁺_`) is the monoid product of
@@ -88,3 +88,19 @@ worth repeating beside its control.
    library, run in bounded background services.  The server's `check_file`
    runs Agda with no memory cap, so it is not the tool for a first check of a
    module whose cost is unknown.
+
+## In the evening
+
+A layout-only edit to the same module, kept only where it fell on lines the
+branch adds, needed a check of the module and of its one consumer.
+
++  **Tools used**.  `check_file` twice, in the worktree the registry names:
+   the module (28.4 s, green) and the module that imports it (11.6 s,
+   green).
++  **What worked**.  Both answers came back with the exit code and no
+   diagnostics, which was all the change needed.
++  **What was awkward or missing**.  Nothing new.
++  **Command line comparison**.  Choosing which hunks to keep was a script
+   over `git diff -U0`, not Agda work.  For the check itself the server was
+   the better tool: the module's cost was known from the earlier timings,
+   so the missing memory cap did not matter.
