@@ -8,8 +8,8 @@
 +  **Effort**: xhigh.
 +  **Repository**: ualib/agda-algebras.
 +  **Issue or pull request**: issue 653, pull request 655.
-+  **Tools called**: check_file 7, search_by_type 6, fill_hole 2,
-   exports_of 2, get_goal 1, search_by_name 1.
++  **Tools called**: check_file 9, search_by_type 6, fill_hole 2,
+   exports_of 3, get_goal 1, search_by_name 1.
 
 The session moved four identities of an arbitrary group out of `where`
 clauses of `Classical.Structures.Group.Cosets` into a new module,
@@ -69,3 +69,36 @@ one new module to the baseline's `Checking` lines.
    branch's interfaces, the command line was the only route.  A module this
    small would have been as quick to batch-check by hand; the gain was in
    knowing early that the statements and the first proof were right.
+
+## After the review
+
+A review of the pull request asked for the module to move into the
+structures tree (to `Classical.Structures.Group.Arithmetic`), for the two
+lemmas the standard library already proves to be applied from it instead of
+restated, and for prose that said more than the code to be corrected.  It
+also reported that two of the identities, applied through the setoid's
+`sym` at a concrete group, leave `sym`'s elements unsolved.
+
++  **Tools used**.  `check_file` on the group barrel (3.4 s, twice: after
+   the move, and after the restatements were dropped) checked the moved
+   module, `Cosets` and `Congruences` in one call.  `exports_of` on module
+   `Coset` (712 ms, of which the lane's first load took 678 ms) again gave
+   its ten exported names with their types, which matched the signatures
+   the move left alone.
++  **What worked**.  Checking the barrel rather than each file was the
+   right grain for a rename: one call covered every importer in the tree,
+   and its exit 0 was the verdict before the gates ran.
++  **What was awkward or missing**.  The review's concrete-group claim
+   could only be reproduced in a copy of the downstream library agda-groups,
+   with probe modules there that import the branch; that copy is another
+   root, with no registration, so its checks ran from the command line with
+   the pinned Agda binary and that copy's library file.  The probes needed
+   `--profile=definitions` as well, which the server does not offer.  The
+   failing probes' diagnostics (`UnsolvedMetaVariables` at the `sym` in each
+   line) were as clear from the command line as a structured answer would
+   have been.
++  **Command line comparison**.  For the review round the command line did
+   most of the work: the empty-build check, the gates, the downstream
+   library's 78 modules, the probes and the timing.  agda-mcp's part was the
+   quick verdicts while editing and the export surface, where it remained
+   the only tool that answers "what does this module export" directly.
