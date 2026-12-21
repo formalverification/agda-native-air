@@ -51,3 +51,28 @@ modules.
    modules, agda-mcp was as fast as the command line and its diagnostics were
    easier to act on; no hole-driven development was needed, since each module
    was short and its proofs were one or two lines.
+
+## Later in the session: the review's measurements
+
+After the report, the pull request's review asked for the measurements again,
+with three more flags (`--call-by-name` above all, the flag of Agda issue 4060).
+The session made no agda-mcp call in this part; about a hundred checks ran from
+the command line, as follows:
+
++  **Tools used**.  None.  The work was four new probe modules under `probes/`,
+   a script that checks copies of library modules with and without a pragma
+   flag, and two sittings of timed runs: `make probes` twice, a copy of every
+   probe module with `--call-by-name`, a probe module in a clone of a
+   downstream library, reproductions over Agda's builtins alone, and
+   `make check` on a copy of `src/` with the flag in every pragma.
++  **Why not agda-mcp**.  The two gaps above, and a third: every run was a
+   timing, and the server neither profiles nor checks a module outside the
+   library's `include` paths, nor a copy of the library in a temporary tree,
+   which is not the checkout the server was started for.
++  **A trap of the command line, worth a guard in a profile tool**.  A scratch
+   module outside any library writes its interface beside itself, not under
+   `_build`, so deleting `_build` before a timed run forced no recheck, and the
+   second run of a pass measured a load (0.04 s).  A profile tool that always
+   checks from a removed interface would rule this out.
++  **Command line comparison**.  Unchanged: for timing work the command line
+   was the only loop.
