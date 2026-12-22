@@ -5,7 +5,7 @@
 +  **Date**: 2026-12-22.
 +  **Harness**: Claude Code 2.1.355.
 +  **Model**: Claude Fable 5.2 (Anthropic).
-+  **Effort**: high.
++  **Effort**: not set.
 +  **Repository**: ualib/agda-algebras.
 +  **Issue or pull request**: issue 654, pull request 658.
 +  **Tools called**: check_file 2.
