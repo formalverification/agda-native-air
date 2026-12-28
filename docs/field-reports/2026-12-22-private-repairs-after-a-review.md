@@ -8,7 +8,7 @@
 +  **Effort**: max.
 +  **Repository**: a private repository.
 +  **Issue or pull request**: not named.
-+  **Tools called**: check_file 10.
++  **Tools called**: check_file 11.
 
 The session that wrote an earlier report on this work came back to it after a
 review of its pull request: about twenty findings, most of them on prose,
@@ -61,3 +61,27 @@ within a hundred minutes; nine ended with exit code 0 and one with 42.
    cap (I did not look for a way to get them from the server); and every run
    that needed a cap or a timeout.  Prose-only edits to a literate module
    were not sent to the server; the gate covered them.
+
+## Later, 2026-12-27: a person's edits checked before a push
+
+The author of the pull request edited one literate module by hand, in an
+editor with its own Agda session, and asked the session to check the result
+and push it.  One more `check_file`, at effort high.
+
++  **Tools used**.  `check_file` once: exit code 0 in 2.4 s, no diagnostic.
++  **What worked**.  The answer said how it was reached:
+   `checkedFromSource: false`.  The editor's Agda had already written the
+   module's interface, so the call confirmed that the interface was current
+   and type-checked nothing.  Without that field the green verdict would
+   have read as a check of the person's edits.
++  **What was awkward or missing**.  A verdict from source then needed the
+   shell: find the module's interface under the build directory, remove it,
+   and run batch Agda on the file.  A `fromSource: true` argument to
+   `check_file`, which rechecked the one file whatever its interface says,
+   would have kept that inside the server.  This is the case the argument is
+   for: someone else's edits, about to be pushed under a statement that they
+   were checked.
++  **Command line comparison**.  The same three things as before stayed in
+   the shell: the gate over all modules, the module's time under the heap
+   cap (three runs, to confirm a cost stated in its prose), and the forced
+   recheck above.
